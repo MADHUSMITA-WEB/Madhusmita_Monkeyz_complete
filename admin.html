@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Monkeyz Admin Panel</title>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+
+body { background: #f4f4f4; color: #222; }
+
+.header {
+    height: 70px;
+    background: #111;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+}
+.header h2 { color: #450bb7; }
+.header .links { display: flex; gap: 10px; align-items: center; }
+.header a, .header .link-btn {
+    color: white;
+    text-decoration: none;
+    background: #333;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 5px;
+    font-size: 14px;
+    cursor: pointer;
+}
+.header a:hover, .header .link-btn:hover { background: #0011ff; }
+
+.main { max-width: 1200px; margin: auto; padding: 30px 20px 60px; }
+
+/* LOGIN */
+.login-box {
+    max-width: 380px;
+    margin: 70px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.2);
+}
+.login-box h2 { margin-bottom: 18px; }
+
+/* STATS */
+.cards { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; }
+.card {
+    flex: 1;
+    min-width: 180px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,.2);
+}
+.card h3 { color: #555; font-size: 15px; }
+.card h1 { color: #46199a; margin-top: 10px; }
+
+/* FORM */
+.form-box {
+    background: white;
+    padding: 24px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.2);
+    margin-bottom: 30px;
+}
+.form-box h2 { margin-bottom: 16px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.form-grid .full { grid-column: 1 / -1; }
+
+label { display: block; font-size: 14px; font-weight: bold; color: #555; margin-top: 12px; }
+
+input[type=text], input[type=number], input[type=password] {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+input:focus { outline: 2px solid #420fa8; border-color: transparent; }
+
+.sizes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.sizes label {
+    margin: 0;
+    font-weight: normal;
+    color: #333;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 9px 14px;
+    cursor: pointer;
+    user-select: none;
+}
+.sizes input { display: none; }
+.sizes label:has(input:checked) { background: #301497; border-color: #6a00ff; color: rgb(76, 16, 149); }
+
+.photo {
+    margin-top: 8px;
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    color: #777;
+    font-size: 14px;
+    background: #fafafa;
+}
+.photo.over { border-color: #3509ac; background: #fff6e8; }
+.photo img { max-height: 200px; max-width: 100%; border-radius: 6px; display: block; margin: 0 auto 8px; }
+.photo .remove-photo {
+    margin-top: 10px;
+    padding: 7px 14px;
+    font-size: 13px;
+    background: #fff;
+    color: #d00;
+    border: 1px solid #d00;
+}
+.photo .remove-photo:hover { background: #d00; color: #fff; }
+
+button {
+    padding: 12px 25px;
+    background: #220e95;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+button:hover { background: #2116a2; }
+button:disabled { background: #3d0db5; cursor: not-allowed; }
+button.grey { background: #777; }
+button.grey:hover { background: #555; }
+
+.actions { display: flex; gap: 10px; margin-top: 20px; }
+
+.msg { margin-top: 12px; font-size: 14px; min-height: 18px; }
+.msg.ok { color: green; }
+.msg.err { color: #d00; }
+
+/* TABLE */
+.table-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 5px 15px rgba(0,0,0,.2); }
+table th { background: #111; color: white; padding: 14px; font-size: 14px; }
+table td { text-align: center; padding: 10px; border-bottom: 1px solid #ddd; font-size: 14px; }
+table td img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; background: #eee; }
+table td.name { text-align: left; font-weight: bold; }
+.out { color: #d00; font-weight: bold; }
+
+.edit, .delete { padding: 8px 15px; font-size: 14px; }
+.edit { background: green; }
+.edit:hover { background: #075f07; }
+.delete { background: red; }
+.delete:hover { background: #b30000; }
+
+tr.editing td { background: #fff6e8; }
+
+@media (max-width: 700px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .header { padding: 0 15px; }
+    .header h2 { font-size: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Monkeyz Admin Panel</h2>
+    <div class="links">
+        <a href="/store.html" target="_blank">View Store</a>
+        <button class="link-btn" id="logoutBtn" style="display:none;">Logout</button>
+    </div>
+</div>
+
+<div class="main">
+
+    <!-- ================= LOGIN ================= -->
+    <div class="login-box" id="loginView" style="display:none;">
+        <h2>Admin Login</h2>
+        <form id="loginForm">
+            <label for="password">Admin password</label>
+            <input type="password" id="password" autocomplete="current-password" required>
+            <div class="actions"><button type="submit" id="loginBtn">Login</button></div>
+            <div class="msg" id="loginMsg"></div>
+        </form>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <div id="adminView" style="display:none;">
+
+        <div class="cards">
+            <div class="card"><h3>Total T-Shirts</h3><h1 id="statProducts">0</h1></div>
+            <div class="card"><h3>Total Stock</h3><h1 id="statStock">0</h1></div>
+            <div class="card"><h3>Out of Stock</h3><h1 id="statOut">0</h1></div>
+        </div>
+
+        <!-- ADD / EDIT -->
+        <div class="form-box">
+            <h2 id="formTitle">Add T-Shirt</h2>
+
+            <form id="productForm" novalidate>
+                <div class="form-grid">
+
+                    <div class="full">
+                        <label for="name">Product name</label>
+                        <input type="text" id="name" maxlength="200" placeholder="e.g. Tiger Face Tee (Black)">
+                    </div>
+
+                    <div>
+                        <label for="price">Price (₹)</label>
+                        <input type="number" id="price" min="1" step="0.01" placeholder="699">
+                    </div>
+
+                    <div>
+                        <label for="stock">Stock (quantity)</label>
+                        <input type="number" id="stock" min="0" step="1" value="20">
+                    </div>
+
+                    <div class="full">
+                        <label>Sizes</label>
+                        <div class="sizes" id="sizes">
+                            <label><input type="checkbox" value="S">S</label>
+                            <label><input type="checkbox" value="M" checked>M</label>
+                            <label><input type="checkbox" value="L" checked>L</label>
+                            <label><input type="checkbox" value="XL" checked>XL</label>
+                            <label><input type="checkbox" value="XXL" checked>XXL</label>
+                        </div>
+                    </div>
+
+                    <div class="full">
+                        <label>T-shirt photo <span id="photoHint" style="font-weight:normal;color:#999;">(JPG, PNG or WEBP, under 5 MB)</span></label>
+                        <div class="photo" id="photoBox" tabindex="0">
+                            <div id="photoText">Click or drag a photo here</div>
+                        </div>
+                        <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden>
+                    </div>
+
+                </div>
+
+                <div class="actions">
+                    <button type="submit" id="saveBtn">Add T-Shirt</button>
+                    <button type="button" class="grey" id="cancelBtn" style="display:none;">Cancel edit</button>
+                </div>
+                <div class="msg" id="formMsg"></div>
+            </form>
+        </div>
+
+        <!-- LIST -->
+        <div class="table-head">
+            <h2>T-Shirts in Store</h2>
+            <button class="grey" id="refreshBtn" style="padding:8px 16px;font-size:14px;">Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Sizes</th>
+                        <th>Edit</th>
+                        <th>Delete</th>
+                    </tr>
+                </thead>
+                <tbody id="productRows"></tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script src="/admin/admin.js"></script>
+
+</body>
+</html>
